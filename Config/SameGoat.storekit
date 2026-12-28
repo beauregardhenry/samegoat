@@ -30,7 +30,7 @@
 
           ],
           "displayPrice" : "19.99",
-          "familyShareable" : true,
+          "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6739000001",
           "introductoryOffer" : {
