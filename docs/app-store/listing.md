@@ -96,7 +96,7 @@ Auto-renewable subscription, group "Same Goat":
 - Product ID: `com.samegoat.SameGoat.yearly` (must match `Subscriptions.productID`)
 - Duration: 1 year; price: $19.99 (Tier for USD 19.99)
 - Introductory offer: free, 1 month, new subscribers
-- Family Sharing: on
+- Family Sharing: off (the household already shares one subscription through iCloud; Apple doesn't allow turning it off once on)
 - Display name: "Same Goat Yearly"; description: "Chores, points and rewards for the whole family."
 - Spanish: "Same Goat anual"; "Tareas, puntos y premios para toda la familia."
 Needs the Paid Apps Agreement, banking and tax info in App Store Connect, and a review screenshot
