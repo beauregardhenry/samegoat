@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the small public site (a landing page, the privacy policy and support) from docs/.
+"""Builds the public site (the front page, the privacy policy and support) from docs/.
 
     python3 scripts/build-site.py <output-dir>
 
@@ -7,7 +7,8 @@ The output goes in the samegoat/ folder of the beauregardhenry/software reposito
 GitHub Pages serves at https://software.withsasquatch.com/samegoat/, so only these pages are
 public; the rest of docs/ stays out of it. The policy and support pages are rendered from
 docs/app-store/privacy-policy.md and docs/app-store/support.md, so edit those files and rebuild
-rather than editing the HTML.
+rather than editing the HTML. The front page is docs/site; its pictures come from
+scripts/make-site-art.py.
 """
 import html
 import re
@@ -17,6 +18,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]).resolve()
+if OUT == ROOT or OUT in ROOT.parents:
+    sys.exit(f"{OUT} contains this repository, and building there would erase it.")
+
+PRICE = "$19.99"   # the yearly subscription, as in Config/SameGoat.storekit
+STORE = "https://apps.apple.com/app/apple-store/id6831457082"
+# Apple's number for this developer, from App Store Connect > Analytics > Campaigns. With it, Campaigns tells
+# downloads from each button apart ("site-hero", "site-demo"...), once five people have come through one.
+PROVIDER = "129715574"
 
 STYLE = """
 :root{--bg:#fff;--fg:#17313a;--muted:#4f6a73;--accent:#1f7d90;--card:#f1f7f9}
@@ -114,18 +123,14 @@ shutil.copy(ROOT / "docs/brand/icon.png", OUT / "icon.png")
     "How to reach Same Goat, manage the family subscription, and find your data.",
     depth=1))
 
-landing = """
-<h1>We're all in the same goat.</h1>
-<p class="muted">Same Goat is a chore chart for families. Kids finish chores and earn points, parents confirm,
-and everyone pitches in. It works on iPhone, iPad and Mac.</p>
-<div class="card">
-<p><strong>Private by design.</strong> Your family's chores, points, photos and moods live in your own iCloud account.
-There are no ads, no tracking, no AI services and no accounts to create.</p>
-<p><a href="privacy/">Read the privacy policy</a></p>
-</div>
-<p>Questions or ideas? <a href="support/">Get support</a> or email
-<a href="mailto:samegoat@withsasquatch.com">samegoat@withsasquatch.com</a>.</p>
-"""
-(OUT / "index.html").write_text(page("Same Goat: Family Chores", landing,
-    "Same Goat is a private chore chart for families. Kids earn points, parents confirm, and everyone pitches in."))
+
+def store(match):
+    return html.escape(f"{STORE}?pt={PROVIDER}&ct=site-{match[1]}&mt=8")
+
+
+# the front page is docs/site, with its App Store links tagged by where they sit on the page
+shutil.copytree(ROOT / "docs/site", OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".*"))
+landing = (ROOT / "docs/site/index.html").read_text()
+landing = re.sub(r"\{\{STORE:(\w+)\}\}", store, landing).replace("{{PRICE}}", PRICE)
+(OUT / "index.html").write_text(landing)
 print("Built", OUT)
