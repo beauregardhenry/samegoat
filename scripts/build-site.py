@@ -26,6 +26,12 @@ STORE = "https://apps.apple.com/app/apple-store/id6831457082"
 # Apple's number for this developer, from App Store Connect > Analytics > Campaigns. With it, Campaigns tells
 # downloads from each button apart ("site-hero", "site-demo"...), once five people have come through one.
 PROVIDER = "129715574"
+# False while Same Goat is off the App Store (it was removed from sale on Dec 29-31, 2026 until its
+# subscription is approved). Then every button asks for an email instead of opening a store page
+# that isn't there, and the App Store banner and QR code are left out. Set it back to True and
+# rebuild once the app is available again.
+AVAILABLE = False
+NOTIFY = "mailto:samegoat@withsasquatch.com?subject=Tell%20me%20when%20Same%20Goat%20is%20back"
 
 STYLE = """
 :root{--bg:#fff;--fg:#17313a;--muted:#4f6a73;--accent:#1f7d90;--card:#f1f7f9}
@@ -131,6 +137,13 @@ def store(match):
 # the front page is docs/site, with its App Store links tagged by where they sit on the page
 shutil.copytree(ROOT / "docs/site", OUT, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".*"))
 landing = (ROOT / "docs/site/index.html").read_text()
+if not AVAILABLE:
+    landing = re.sub(r'<a class="buy" href="\{\{STORE:\w+\}\}">.*?</a>',
+                     f'<a class="buy" href="{html.escape(NOTIFY)}">Tell me when it’s back</a>', landing, flags=re.S)
+    landing = re.sub(r'\s*<meta name="apple-itunes-app"[^>]*>', "", landing)
+    landing = re.sub(r'\s*<div class="scan">.*?</div>', "", landing, flags=re.S)
+    landing = landing.replace('<p class="fine">Your first month',
+                              '<p class="fine">Same Goat will be back on the App Store soon.<br>Your first month', 1)
 landing = re.sub(r"\{\{STORE:(\w+)\}\}", store, landing).replace("{{PRICE}}", PRICE)
 (OUT / "index.html").write_text(landing)
 print("Built", OUT)
