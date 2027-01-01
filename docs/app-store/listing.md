@@ -66,6 +66,18 @@ Privacy Policy: https://software.withsasquatch.com/samegoat/privacy/
 ## Keywords (100, comma-separated, no spaces after commas)
 chores,chore chart,allowance,kids,family,rewards,routine,mood,projects,responsibility,parenting
 
+## Header and Search Results
+Two pictures with no words, so each does for every language: the goat family in one boat, with gold points
+floating up and home on an island behind.
+- `header.png`, 3840 x 1646, goes under Header. Only the middle 1646 x 661 is sure to be seen; the boat and
+  all three goats are inside it.
+- `search-results.png`, 3840 x 2560 (3:2), goes under Search Results. Only the middle 2168 x 1030 is sure to
+  be seen, and the same goes for it. Without it, search results show the screenshots.
+
+They show on iOS and iPadOS 27 and later. Check them with Preview in App Store Connect after uploading.
+To make them again: `python3 scripts/make-store-art.py` (add `--guides` to draw the always-seen boxes, for
+checking only).
+
 ## Support URL
 https://software.withsasquatch.com/samegoat/support/
 
